@@ -25,7 +25,7 @@
 </div>
 <script src="api.js"></script>
 <script>
-const $=id=>document.getElementById(id);let activeChat=null;
+const $=id=>document.getElementById(id);let activeChat=null,activeRemote=false,remoteChats=[];
 const get=(k,d=[])=>{try{return JSON.parse(localStorage.getItem('zovix_'+k)||JSON.stringify(d))}catch(e){return d}};
 const put=(k,v)=>localStorage.setItem('zovix_'+k,JSON.stringify(v));
 function toast(t){$('toast').textContent=t;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2300)}
@@ -42,13 +42,15 @@ function renderContacts(){let q=($('contactSearch').value||'').toLowerCase(),a=g
 function addContact(){let name=prompt('اكتب اسم جهة الاتصال:');if(!name||name.trim().length<2)return;let phone=prompt('رقم الهاتف (اختياري):')||'';let a=get('contacts');a.push({id:String(Date.now()),name:name.trim(),phone});put('contacts',a);renderContacts();toast('تمت الإضافة محلياً')}
 function newChat(){let name=prompt('اسم الشخص للمحادثة التجريبية:');if(!name||name.trim().length<2)return;let a=get('chats'),id=String(Date.now());a.unshift({id,name:name.trim(),messages:[]});put('chats',a);renderChats();openThread(id)}
 function startChat(contactId){let c=get('contacts').find(x=>x.id===contactId);if(!c)return;let a=get('chats'),chat=a.find(x=>x.contactId===contactId);if(!chat){chat={id:String(Date.now()),contactId,name:c.name,messages:[]};a.unshift(chat);put('chats',a)}openThread(chat.id)}
-function openThread(id){activeChat=id;let c=get('chats').find(x=>x.id===id);if(!c)return;$('threadName').textContent=c.name;$('threadAvatar').textContent=c.name.slice(0,1);renderMessages();openPage('thread')}
+function openThread(id){activeRemote=false;activeChat=id;let c=get('chats').find(x=>x.id===id);if(!c)return;$('threadName').textContent=c.name;$('threadAvatar').textContent=c.name.slice(0,1);renderMessages();openPage('thread')}
+async function openRemoteThread(id){activeRemote=true;activeChat=id;const c=remoteChats.find(x=>x.id===id);if(!c)return;$('threadName').textContent=c.title||'محادثة مباشرة';$('threadAvatar').textContent=(c.title||'م').slice(0,1);$('messages').innerHTML='<div class="empty">جارٍ تحميل الرسائل...</div>';openPage('thread');await refreshRemoteMessages();try{await ZovixAPI.markRead(id)}catch(e){}} 
+async function refreshRemoteMessages(){try{const data=await ZovixAPI.messages(activeChat);const msgs=data.messages||[];$('messages').innerHTML=msgs.length?msgs.map(m=>'<div class="message '+(m.sender_id===window.zovixUserId?'mine':'')+'">'+esc(m.body)+'<div class="muted" style="text-align:left">'+new Date(m.created_at).toLocaleTimeString('ar',{hour:'2-digit',minute:'2-digit'})+'</div></div>').join(''):'<div class="empty">ابدأ بإرسال أول رسالة</div>';$('messages').scrollTop=$('messages').scrollHeight}catch(e){$('messages').innerHTML='<div class="empty">تعذر تحميل الرسائل: '+esc(e.message)+'</div>'}}
 function renderMessages(){let c=get('chats').find(x=>x.id===activeChat);$('messages').innerHTML=c&&c.messages.length?c.messages.map(m=>'<div class="message '+(m.mine?'mine':'')+'">'+esc(m.text)+'<div class="muted" style="text-align:left">'+m.time+'</div></div>').join(''):'<div class="empty">ابدأ بإرسال أول رسالة</div>'}
-function sendMessage(){let text=$('messageInput').value.trim();if(!text||!activeChat)return;let a=get('chats'),c=a.find(x=>x.id===activeChat);c.messages.push({text,mine:true,time:new Date().toLocaleTimeString('ar',{hour:'2-digit',minute:'2-digit'})});put('chats',a);$('messageInput').value='';renderMessages()}
+async function sendMessage(){let text=$('messageInput').value.trim();if(!text||!activeChat)return;if(activeRemote){$('messageInput').disabled=true;try{await ZovixAPI.sendMessage(activeChat,text);$('messageInput').value='';await refreshRemoteMessages();await refreshRemoteChats()}catch(e){toast('لم تُرسل الرسالة: '+e.message)}finally{$('messageInput').disabled=false}return}if(ZovixAPI.token()){toast('هذه محادثة محلية؛ لن تُرسل إلى الخادم.');return}let a=get('chats'),c=a.find(x=>x.id===activeChat);if(!c)return;c.messages.push({text,mine:true,time:new Date().toLocaleTimeString('ar',{hour:'2-digit',minute:'2-digit'})});put('chats',a);$('messageInput').value='';renderMessages()}
 function renderGroups(){let a=get('groups');$('groupList').innerHTML=a.length?a.map(g=>'<div class="card row"><div class="avatar">👥</div><div class="grow"><div class="name">'+esc(g.name)+'</div><div class="muted">'+g.members+' أعضاء · مجموعة محلية</div></div></div>').join(''):'<div class="empty">👥<strong>لا توجد مجموعات</strong>أنشئ مجموعة تجريبية</div>'}
 function newGroup(){let name=prompt('اسم المجموعة:');if(!name||name.trim().length<2)return;let a=get('groups');a.push({name:name.trim(),members:1});put('groups',a);renderGroups();toast('تم إنشاء المجموعة محلياً')}
 function addStatus(){let text=prompt('اكتب الحالة التي تريد نشرها:');if(!text||!text.trim())return;let a=get('statuses');a.unshift({text:text.trim(),time:new Date().toLocaleString('ar')});put('statuses',a);renderStatuses();toast('تم حفظ الحالة على الهاتف')}
 function renderStatuses(){let a=get('statuses');$('statusList').innerHTML=a.map(s=>'<div class="card"><div>'+esc(s.text)+'</div><div class="muted" style="margin-top:8px">'+esc(s.time)+'</div></div>').join('')}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-renderChats();loadProfile();
+renderChats();loadProfile();if(ZovixAPI.token())refreshRemoteChats();
 </script></body></html>
