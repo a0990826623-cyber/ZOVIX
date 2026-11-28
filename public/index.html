@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#090812">
+  <title>ZOVIX | زوفيكس</title>
+  <style>
+    :root{color-scheme:dark;--bg:#090812;--panel:#141222;--muted:#aaa6bd;--purple:#8b5cf6;--line:#29243b}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% -10%,#35205c 0,transparent 42%),var(--bg);color:#fff;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+    .wrap{max-width:720px;margin:auto;padding:22px 16px 40px}.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px}
+    .brand{font-size:26px;font-weight:900;letter-spacing:2px}.brand span{color:#a78bfa}.avatar{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:#35235a;border:1px solid #7250b7}
+    .hero{padding:24px;border:1px solid #40305d;border-radius:24px;background:linear-gradient(135deg,#211637,#121020 75%);box-shadow:0 18px 60px #0006}
+    .eyebrow{color:#c4b5fd;font-size:13px}.hero h1{font-size:30px;margin:8px 0}.hero p{color:#c2bdd0;line-height:1.8;margin:0}
+    .actions{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}.btn{border:0;border-radius:13px;padding:12px 18px;font-weight:700;font-size:15px;background:var(--purple);color:white}.btn.alt{background:#2a243b;border:1px solid #49405d}
+    .section{display:flex;align-items:center;justify-content:space-between;margin:28px 2px 12px}.section h2{font-size:18px;margin:0}.section small{color:var(--muted)}
+    .search{width:100%;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:#13111e;color:white;outline:none}
+    .chat{display:flex;align-items:center;gap:13px;padding:15px 4px;border-bottom:1px solid var(--line)}.pic{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#6541a5,#292044);font-weight:800}
+    .info{flex:1;min-width:0}.info b{display:block;margin-bottom:5px}.info span{color:var(--muted);font-size:13px}.time{color:#a78bfa;font-size:12px}
+    footer{text-align:center;color:#777187;font-size:12px;margin-top:32px}
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header class="top"><div class="brand">ZO<span>VIX</span></div><div class="avatar">ز</div></header>
+    <section class="hero">
+      <div class="eyebrow">مرحباً بك في عالم زوفيكس</div>
+      <h1>تواصل بلا حدود.</h1>
+      <p>مساحة تجمع محادثاتك وأصدقاءك في تجربة بسيطة وسريعة. هذه نسخة أولية قيد التطوير.</p>
+      <div class="actions"><button class="btn" onclick="alert('ميزة إنشاء الحساب قيد التجهيز')">إنشاء حساب</button><button class="btn alt" onclick="alert('تسجيل الدخول قيد التجهيز')">تسجيل الدخول</button></div>
+    </section>
+    <div class="section"><h2>المحادثات</h2><small>معاينة التصميم</small></div>
+    <input class="search" id="search" placeholder="ابحث عن محادثة..." oninput="filterChats()">
+    <div id="chats">
+      <div class="chat"><div class="pic">أ</div><div class="info"><b>أصدقاؤك</b><span>ابدأ أول محادثة على زوفيكس</span></div><div class="time">جديد</div></div>
+      <div class="chat"><div class="pic">Z</div><div class="info"><b>مجموعة زوفيكس</b><span>مساحة المجموعات ستتوفر قريباً</span></div><div class="time">قريباً</div></div>
+      <div class="chat"><div class="pic">✦</div><div class="info"><b>الحالات</b><span>شارك لحظاتك مع أصدقائك</span></div><div class="time">قريباً</div></div>
+    </div>
+    <footer>ZOVIX © 2026 · إصدار تجريبي 0.1.0</footer>
+  </main>
+  <script>
+    function filterChats(){const q=document.getElementById('search').value.trim();document.querySelectorAll('#chats .chat').forEach(el=>el.style.display=el.innerText.includes(q)?'flex':'none')}
+  </script>
+</body>
+</html>
